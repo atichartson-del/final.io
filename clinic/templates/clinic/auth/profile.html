@@ -1,0 +1,103 @@
+{% extends 'clinic/base.html' %}
+{% block title %}โปรไฟล์ของฉัน{% endblock %}
+{% block page_title %}<i class="bi bi-person-circle me-2"></i>โปรไฟล์ของฉัน{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Profile card -->
+  <div class="col-md-4">
+    <div class="card text-center p-4">
+      <div class="mb-3">
+        <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:36px;color:#fff;
+                    box-shadow:0 8px 24px rgba(99,102,241,0.3)">
+          {{ user.get_full_name|first|upper|default:user.username|first|upper }}
+        </div>
+      </div>
+      <h5 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h5>
+      <p class="text-muted small mb-2">@{{ user.username }}</p>
+      {% if user.profile %}
+      <span class="badge" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:12px;padding:6px 14px">{{ user.profile.get_role_display }}</span>
+      {% endif %}
+      <hr style="border-color:#f1f5f9">
+      <div class="text-start">
+        <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:#f8fafc">
+          <i class="bi bi-envelope" style="color:#6366f1"></i>
+          <span class="small">{{ user.email|default:"ไม่มีอีเมล" }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background:#f8fafc">
+          <i class="bi bi-calendar" style="color:#6366f1"></i>
+          <span class="small">สมัครเมื่อ {{ user.date_joined|date:"d/m/Y" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- แก้ไขข้อมูล + เปลี่ยนรหัสผ่าน -->
+  <div class="col-md-8">
+    <!-- แก้ไขข้อมูลส่วนตัว -->
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center gap-2">
+        <div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-pencil-square text-white" style="font-size:12px"></i>
+        </div>
+        <span>แก้ไขข้อมูลส่วนตัว</span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" action="{% url 'profile' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_profile">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ชื่อ</label>
+              <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">นามสกุล</label>
+              <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">อีเมล</label>
+              <input type="email" name="email" class="form-control" value="{{ user.email }}">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3 px-4">
+            <i class="bi bi-check-lg me-1"></i>บันทึกข้อมูล
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- เปลี่ยนรหัสผ่าน -->
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <div style="width:28px;height:28px;background:linear-gradient(135deg,#f59e0b,#eab308);border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-shield-lock text-white" style="font-size:12px"></i>
+        </div>
+        <span>เปลี่ยนรหัสผ่าน</span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" action="{% url 'profile' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_password">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">รหัสผ่านปัจจุบัน</label>
+            <input type="password" name="old_password" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">รหัสผ่านใหม่</label>
+            <input type="password" name="new_password1" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">ยืนยันรหัสผ่านใหม่</label>
+            <input type="password" name="new_password2" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-warning px-4">
+            <i class="bi bi-lock me-1"></i>เปลี่ยนรหัสผ่าน
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

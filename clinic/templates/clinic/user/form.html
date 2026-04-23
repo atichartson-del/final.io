@@ -1,0 +1,48 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-person-gear text-white" style="font-size:14px"></i>
+        </div>
+        <span>{{ title }}</span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          {% if user_form %}
+          <h6 class="mb-3 d-flex align-items-center gap-2" style="color:#6366f1">
+            <i class="bi bi-person"></i>ข้อมูลบัญชี
+          </h6>
+          {% for field in user_form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <hr style="border-color:#f1f5f9">
+          {% endif %}
+          <h6 class="mb-3 d-flex align-items-center gap-2" style="color:#6366f1">
+            <i class="bi bi-shield-lock"></i>บทบาทในระบบ
+          </h6>
+          {% for field in profile_form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i>บันทึก</button>
+            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

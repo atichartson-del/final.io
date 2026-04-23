@@ -1,0 +1,134 @@
+{% extends 'clinic/base.html' %}
+{% block title %}ปฏิทินนัดหมาย{% endblock %}
+{% block page_title %}<i class="bi bi-calendar3 me-2"></i>ปฏิทินนัดหมาย{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+
+<div class="card">
+  <div class="card-body p-4">
+    <div id="calendar"></div>
+  </div>
+</div>
+
+<!-- Modal รายละเอียดนัด -->
+<div class="modal fade" id="apptModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:20px;border:none;overflow:hidden">
+      <div class="modal-header" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;padding:20px 24px">
+        <h5 class="modal-title fw-bold text-white"><i class="bi bi-calendar-check me-2"></i>รายละเอียดนัดหมาย</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="modalBody"></div>
+      <div class="modal-footer" style="border:none;padding:12px 24px 20px">
+        <a id="modalEditLink" href="#" class="btn btn-primary btn-sm px-4">
+          <i class="bi bi-pencil me-1"></i>แก้ไข
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fc { font-family: 'Noto Sans Thai', sans-serif; }
+  .fc .fc-toolbar-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+  .fc .fc-button { border-radius: 10px !important; font-size: 13px; padding: 6px 14px; border: none; }
+  .fc .fc-button-primary { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
+  .fc .fc-button-primary:hover { background: linear-gradient(135deg,#4f46e5,#7c3aed); }
+  .fc .fc-button-primary:not(:disabled).fc-button-active,
+  .fc .fc-button-primary:not(:disabled):active { background: linear-gradient(135deg,#4f46e5,#6d28d9); box-shadow: 0 2px 8px rgba(99,102,241,0.3); }
+  .fc .fc-daygrid-day:hover { background: #f8fafc; }
+  .fc .fc-day-today { background: rgba(99,102,241,0.06) !important; }
+  .fc .fc-event { border-radius: 8px; border: none; padding: 2px 6px; font-size: 12px; }
+  .fc .fc-col-header-cell { font-size: 12px; font-weight: 600; color: #64748b; }
+  .fc th { border-color: #f1f5f9 !important; }
+  .fc td { border-color: #f1f5f9 !important; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script>
+const STATUS_MAP = {
+  'pending':   { label: 'รอยืนยัน',      color: '#f59e0b' },
+  'confirmed': { label: 'ยืนยันแล้ว',     color: '#3b82f6' },
+  'completed': { label: 'รับบริการแล้ว', color: '#22c55e' },
+  'cancelled': { label: 'ยกเลิก',         color: '#ef4444' },
+};
+
+const appointments = [
+  {% for a in appointments %}
+  {
+    id: {{ a.pk }},
+    title: "{{ a.patient }}",
+    start: "{{ a.date|date:'Y-m-d' }}T{{ a.time|time:'H:i' }}",
+    color: STATUS_MAP["{{ a.status }}"]?.color ?? "#6c757d",
+    extendedProps: {
+      doctor:   "{{ a.doctor }}",
+      status:   "{{ a.status }}",
+      statusLabel: STATUS_MAP["{{ a.status }}"]?.label ?? "{{ a.status }}",
+      symptoms: "{{ a.symptoms|default:'-' }}",
+      time:     "{{ a.time|time:'H:i' }}",
+    }
+  },
+  {% endfor %}
+];
+
+document.addEventListener('DOMContentLoaded', function () {
+  const cal = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    locale: 'th',
+    initialView: 'dayGridMonth',
+    headerToolbar: {
+      left:   'prev,next today',
+      center: 'title',
+      right:  'dayGridMonth,timeGridWeek,listMonth'
+    },
+    buttonText: { today: 'วันนี้', month: 'เดือน', week: 'สัปดาห์', list: 'รายการ' },
+    events: appointments,
+    eventClick: function(info) {
+      const p = info.event.extendedProps;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="mb-3 p-3 rounded-3" style="background:#f8fafc">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center">
+              <i class="bi bi-person text-white" style="font-size:18px"></i>
+            </div>
+            <div>
+              <strong style="font-size:15px">${info.event.title}</strong>
+              <div class="text-muted small">${p.doctor}</div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <div class="p-2 rounded-3" style="background:#f8fafc">
+              <small class="text-muted d-block">วันที่</small>
+              <strong class="small">${info.event.startStr?.slice(0,10)}</strong>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded-3" style="background:#f8fafc">
+              <small class="text-muted d-block">เวลา</small>
+              <strong class="small">${p.time} น.</strong>
+            </div>
+          </div>
+        </div>
+        <div class="p-2 rounded-3 mb-2" style="background:#f8fafc">
+          <small class="text-muted d-block">สถานะ</small>
+          <span class="badge" style="background:${info.event.backgroundColor};color:#fff;margin-top:2px">${p.statusLabel}</span>
+        </div>
+        <div class="p-2 rounded-3" style="background:#f8fafc">
+          <small class="text-muted d-block">อาการ</small>
+          <span class="small">${p.symptoms}</span>
+        </div>`;
+      document.getElementById('modalEditLink').href = `/appointments/${info.event.id}/edit/`;
+      new bootstrap.Modal(document.getElementById('apptModal')).show();
+    },
+    height: 'auto',
+    dayMaxEvents: 3,
+  });
+  cal.render();
+});
+</script>
+{% endblock %}

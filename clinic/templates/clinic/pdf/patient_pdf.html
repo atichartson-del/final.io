@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body, table, th, td {
+      font-family: 'ClinicThai', Helvetica, sans-serif;
+      font-size: 14px;
+      color: #333;
+    }
+    h1 { color: #0d6efd; border-bottom: 2px solid #0d6efd; padding-bottom: 8px; }
+    h2 { color: #495057; font-size: 16px; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background: #0d6efd; color: white; padding: 6px 8px; text-align: left; }
+    td { padding: 5px 8px; border-bottom: 1px solid #dee2e6; }
+    .info-box { background: #f8f9fa; padding: 12px; border-radius: 4px; margin: 10px 0; }
+    .info-row { display: flex; margin-bottom: 6px; }
+    .info-label { font-weight: bold; width: 160px; }
+    .footer { margin-top: 30px; font-size: 10px; color: #6c757d; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>ประวัติผู้ป่วย</h1>
+  <div class="info-box">
+    <div class="info-row"><span class="info-label">ชื่อ-นามสกุล:</span><span>{{ patient }}</span></div>
+    <div class="info-row"><span class="info-label">เลขบัตรประชาชน:</span><span>{{ patient.id_card }}</span></div>
+    <div class="info-row"><span class="info-label">วันเกิด:</span><span>{{ patient.date_of_birth }}</span></div>
+    <div class="info-row"><span class="info-label">เพศ:</span><span>{{ patient.get_gender_display }}</span></div>
+    <div class="info-row"><span class="info-label">หมู่เลือด:</span><span>{{ patient.blood_type|default:"-" }}</span></div>
+    <div class="info-row"><span class="info-label">เบอร์โทร:</span><span>{{ patient.phone }}</span></div>
+    <div class="info-row"><span class="info-label">ที่อยู่:</span><span>{{ patient.address|default:"-" }}</span></div>
+    <div class="info-row"><span class="info-label">ประวัติแพ้ยา:</span><span>{{ patient.allergy|default:"-" }}</span></div>
+  </div>
+
+  <h2>ประวัติการรักษา</h2>
+  <table>
+    <thead>
+      <tr><th>วันที่</th><th>แพทย์</th><th>การวินิจฉัย</th><th>การรักษา</th></tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.visit_date }}</td>
+        <td>{{ r.doctor }}</td>
+        <td>{{ r.diagnosis }}</td>
+        <td>{{ r.treatment }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center">ไม่มีประวัติการรักษา</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>ประวัติการนัดหมาย</h2>
+  <table>
+    <thead>
+      <tr><th>วันที่</th><th>เวลา</th><th>แพทย์</th><th>สถานะ</th></tr>
+    </thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td>{{ a.date }}</td>
+        <td>{{ a.time }}</td>
+        <td>{{ a.doctor }}</td>
+        <td>{{ a.get_status_display }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center">ไม่มีประวัติการนัดหมาย</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer">พิมพ์เมื่อ: {{ today }} | Clinic Management System</div>
+</body>
+</html>

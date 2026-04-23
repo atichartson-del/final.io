@@ -1,0 +1,102 @@
+{% extends 'clinic/base.html' %}
+{% block title %}คลังยา{% endblock %}
+{% block page_title %}คลังยาและอุปกรณ์{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-md-4">
+        <label class="form-label small mb-1">ค้นหา</label>
+        <input type="text" name="q" class="form-control" placeholder="ค้นหาชื่อยา..." value="{{ q }}">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-search me-1"></i>ค้นหา</button>
+        <a href="{% url 'medicine_list' %}" class="btn btn-outline-secondary ms-1">รีเซ็ต</a>
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'medicine_list' %}?low=1" class="btn btn-outline-warning">
+          <i class="bi bi-exclamation-triangle me-1"></i>ยาใกล้หมด
+        </a>
+      </div>
+      <div class="col-auto ms-auto">
+        <a href="{% url 'medicine_add' %}" class="btn btn-primary">
+          <i class="bi bi-plus-circle me-1"></i>เพิ่มยา
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ชื่อยา</th>
+            <th>คงเหลือ</th>
+            <th>หน่วย</th>
+            <th>ขั้นต่ำ</th>
+            <th>ราคา/หน่วย</th>
+            <th>วันหมดอายุ</th>
+            <th>สถานะ</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in medicines %}
+          <tr {% if m.is_low_stock %}style="background:#fffbeb"{% endif %}>
+            <td class="fw-semibold">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:32px;height:32px;background:{% if m.is_low_stock %}linear-gradient(135deg,#f59e0b,#ef4444){% else %}linear-gradient(135deg,#22c55e,#16a34a){% endif %};border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <i class="bi bi-capsule text-white" style="font-size:12px"></i>
+                </div>
+                {{ m.name }}
+              </div>
+            </td>
+            <td>
+              <span class="fw-bold {% if m.is_low_stock %}text-danger{% else %}text-success{% endif %}">
+                {{ m.quantity }}
+              </span>
+            </td>
+            <td>{{ m.get_unit_display }}</td>
+            <td>{{ m.min_quantity }}</td>
+            <td>{{ m.price }} ฿</td>
+            <td>{{ m.expiry_date }}</td>
+            <td>
+              {% if m.is_low_stock %}
+              <span class="badge" style="background:#fef3c7;color:#92400e">
+                <i class="bi bi-exclamation-triangle me-1"></i>ใกล้หมด
+              </span>
+              {% else %}
+              <span class="badge" style="background:#dcfce7;color:#166534">ปกติ</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'medicine_edit' m.pk %}" class="btn btn-sm btn-warning" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-pencil" style="font-size:12px"></i>
+                </a>
+                <a href="{% url 'medicine_delete' m.pk %}" class="btn btn-sm btn-danger" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-trash" style="font-size:12px"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5">
+              <i class="bi bi-capsule text-muted" style="font-size:2.5rem;opacity:0.3"></i>
+              <p class="text-muted mt-2 mb-0">ไม่พบข้อมูลยา</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <small class="text-muted">ทั้งหมด {{ medicines|length }} รายการ</small>
+  </div>
+</div>
+{% endblock %}

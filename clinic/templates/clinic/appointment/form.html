@@ -1,0 +1,58 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-calendar-plus text-white" style="font-size:14px"></i>
+        </div>
+        <span>{{ title }}</span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">ผู้ป่วย</label>
+              {{ form.patient }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">แพทย์</label>
+              {{ form.doctor }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">วันที่นัด</label>
+              {{ form.date }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">เวลา</label>
+              {{ form.time }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">สถานะ</label>
+              {{ form.status }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">อาการ / เหตุผลที่มา</label>
+              {{ form.symptoms }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">หมายเหตุ</label>
+              {{ form.note }}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="bi bi-save me-1"></i>บันทึก
+            </button>
+            <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

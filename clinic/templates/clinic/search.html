@@ -1,0 +1,128 @@
+{% extends 'clinic/base.html' %}
+{% block title %}ค้นหาทั่วไป{% endblock %}
+{% block page_title %}ค้นหาทั่วไป{% endblock %}
+{% block content %}
+
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <form class="d-flex gap-2" method="get">
+      <div class="position-relative flex-grow-1">
+        <i class="bi bi-search position-absolute" style="left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:18px"></i>
+        <input type="text" name="q" class="form-control form-control-lg" placeholder="พิมพ์ชื่อผู้ป่วย, การวินิจฉัย, หรือข้อมูลใดก็ได้..." value="{{ q }}" autofocus style="padding-left:44px;border-radius:14px;font-size:15px">
+      </div>
+      <button class="btn btn-primary btn-lg px-4" style="border-radius:14px">
+        <i class="bi bi-search me-1"></i>ค้นหา
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if q %}
+<!-- Patients -->
+<div class="card mb-3">
+  <div class="card-header d-flex align-items-center gap-2">
+    <div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center">
+      <i class="bi bi-people text-white" style="font-size:12px"></i>
+    </div>
+    <span>ผู้ป่วย</span>
+    <span class="badge" style="background:var(--primary-gradient);color:#fff;margin-left:4px">{{ patients|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>ชื่อ-นามสกุล</th><th>เลขบัตรประชาชน</th><th>เบอร์โทร</th><th>หมู่เลือด</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td class="fw-semibold">{{ p }}</td>
+            <td><code>{{ p.id_card }}</code></td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.blood_type|default:"-" }}</td>
+            <td>
+              <a href="{% url 'patient_detail' p.pk %}" class="btn btn-sm btn-outline-primary">ดูรายละเอียด</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-muted text-center py-3">ไม่พบผู้ป่วย</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Appointments -->
+<div class="card mb-3">
+  <div class="card-header d-flex align-items-center gap-2">
+    <div style="width:28px;height:28px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center">
+      <i class="bi bi-calendar-check text-white" style="font-size:12px"></i>
+    </div>
+    <span>นัดหมาย</span>
+    <span class="badge" style="background:var(--info-gradient);color:#fff;margin-left:4px">{{ appointments|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>ผู้ป่วย</th><th>แพทย์</th><th>วันที่</th><th>สถานะ</th></tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td class="fw-semibold">{{ a.patient }}</td>
+            <td>{{ a.doctor }}</td>
+            <td>{{ a.date }}</td>
+            <td><span class="badge badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-muted text-center py-3">ไม่พบนัดหมาย</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Medical Records -->
+<div class="card">
+  <div class="card-header d-flex align-items-center gap-2">
+    <div style="width:28px;height:28px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:8px;display:flex;align-items:center;justify-content:center">
+      <i class="bi bi-file-medical text-white" style="font-size:12px"></i>
+    </div>
+    <span>ผลการรักษา</span>
+    <span class="badge" style="background:var(--success-gradient);color:#fff;margin-left:4px">{{ records|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>ผู้ป่วย</th><th>แพทย์</th><th>วันที่</th><th>การวินิจฉัย</th></tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td class="fw-semibold">{{ r.patient }}</td>
+            <td>{{ r.doctor }}</td>
+            <td>{{ r.visit_date }}</td>
+            <td>{{ r.diagnosis|truncatechars:60 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-muted text-center py-3">ไม่พบบันทึกการรักษา</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5" style="animation: fadeInUp 0.5s ease-out">
+  <div style="width:80px;height:80px;background:linear-gradient(135deg,#f1f5f9,#e2e8f0);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px">
+    <i class="bi bi-search" style="font-size:2rem;color:#94a3b8"></i>
+  </div>
+  <p class="text-muted">พิมพ์คำค้นหาเพื่อค้นหาข้อมูลในระบบ</p>
+</div>
+{% endif %}
+
+{% endblock %}

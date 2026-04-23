@@ -1,0 +1,89 @@
+{% extends 'clinic/base.html' %}
+{% block title %}ผลการรักษา{% endblock %}
+{% block page_title %}บันทึกผลการรักษา{% endblock %}
+{% block content %}
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-md-5">
+        <label class="form-label small mb-1">ค้นหา</label>
+        <input type="text" name="q" class="form-control" placeholder="ค้นหาชื่อผู้ป่วย หรือการวินิจฉัย..." value="{{ q }}">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-search me-1"></i>ค้นหา</button>
+        <a href="{% url 'record_list' %}" class="btn btn-outline-secondary ms-1">รีเซ็ต</a>
+      </div>
+      <div class="col-auto ms-auto">
+        <a href="{% url 'record_add' %}" class="btn btn-primary">
+          <i class="bi bi-plus-circle me-1"></i>เพิ่มบันทึก
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ผู้ป่วย</th>
+            <th>แพทย์</th>
+            <th>วันที่</th>
+            <th>การวินิจฉัย</th>
+            <th>อุณหภูมิ</th>
+            <th>ความดัน</th>
+            <th>ไฟล์</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td class="fw-semibold">{{ r.patient }}</td>
+            <td>{{ r.doctor }}</td>
+            <td>{{ r.visit_date }}</td>
+            <td>{{ r.diagnosis|truncatechars:50 }}</td>
+            <td>
+              {% if r.temperature %}
+              <span class="badge" style="background:#fef2f2;color:#dc2626">{{ r.temperature }}°C</span>
+              {% else %}-{% endif %}
+            </td>
+            <td>{{ r.blood_pressure|default:"-" }}</td>
+            <td>
+              {% if r.file %}
+              <a href="{{ r.file.url }}" target="_blank" class="btn btn-sm btn-outline-info" style="width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center">
+                <i class="bi bi-file-earmark-arrow-down" style="font-size:12px"></i>
+              </a>
+              {% else %}-{% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'record_edit' r.pk %}" class="btn btn-sm btn-warning" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-pencil" style="font-size:12px"></i>
+                </a>
+                <a href="{% url 'record_delete' r.pk %}" class="btn btn-sm btn-danger" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-trash" style="font-size:12px"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5">
+              <i class="bi bi-file-medical text-muted" style="font-size:2.5rem;opacity:0.3"></i>
+              <p class="text-muted mt-2 mb-0">ไม่พบข้อมูลการรักษา</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <small class="text-muted">ทั้งหมด {{ records|length }} รายการ</small>
+  </div>
+</div>
+{% endblock %}

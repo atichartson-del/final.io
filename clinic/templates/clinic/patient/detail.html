@@ -1,0 +1,128 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ patient }}{% endblock %}
+{% block page_title %}ข้อมูลผู้ป่วย{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-4">
+        <div style="width:100px;height:100px;margin:0 auto 16px;position:relative">
+          {% if patient.photo %}
+          <img src="{{ patient.photo.url }}" class="rounded-circle" width="100" height="100" style="object-fit:cover;border:3px solid #e0e7ff">
+          {% else %}
+          <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center">
+            <i class="bi bi-person fs-1 text-white"></i>
+          </div>
+          {% endif %}
+        </div>
+        <h5 class="fw-bold mb-1">{{ patient }}</h5>
+        {% if patient.blood_type %}
+        <span class="badge" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:12px;padding:5px 14px">
+          <i class="bi bi-droplet-fill me-1"></i>{{ patient.get_blood_type_display }}
+        </span>
+        {% else %}
+        <span class="badge bg-secondary">ไม่ระบุหมู่เลือด</span>
+        {% endif %}
+        <hr style="border-color:#f1f5f9">
+        <div class="text-start">
+          <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:#f8fafc">
+            <i class="bi bi-card-text text-muted"></i>
+            <span class="small">{{ patient.id_card }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:#f8fafc">
+            <i class="bi bi-telephone text-muted"></i>
+            <span class="small">{{ patient.phone }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:#f8fafc">
+            <i class="bi bi-envelope text-muted"></i>
+            <span class="small">{{ patient.email|default:"-" }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:#f8fafc">
+            <i class="bi bi-geo-alt text-muted"></i>
+            <span class="small">{{ patient.address|default:"-" }}</span>
+          </div>
+          {% if patient.allergy %}
+          <div class="p-3 rounded-3 mb-2" style="background:#fef2f2;border:1px solid #fecaca">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-exclamation-triangle text-danger"></i>
+              <strong class="small text-danger">แพ้ยา:</strong>
+            </div>
+            <span class="small text-danger">{{ patient.allergy }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="d-grid gap-2 mt-3">
+          <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-warning btn-sm">
+            <i class="bi bi-pencil me-1"></i>แก้ไขข้อมูล
+          </a>
+          <a href="{% url 'patient_pdf' patient.pk %}" class="btn btn-sm" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i>พิมพ์ PDF
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:28px;height:28px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center">
+            <i class="bi bi-calendar-check text-white" style="font-size:12px"></i>
+          </div>
+          <span>นัดหมายล่าสุด</span>
+        </div>
+        <a href="{% url 'appointment_add' %}" class="btn btn-sm btn-outline-primary">เพิ่มนัดหมาย</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>วันที่</th><th>เวลา</th><th>แพทย์</th><th>สถานะ</th></tr></thead>
+          <tbody>
+            {% for a in appointments %}
+            <tr>
+              <td>{{ a.date }}</td><td>{{ a.time|time:"H:i" }}</td>
+              <td>{{ a.doctor }}</td>
+              <td><span class="badge badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-4">
+              <i class="bi bi-calendar-x" style="font-size:1.5rem;opacity:0.3"></i>
+              <p class="mb-0 mt-1">ยังไม่มีนัดหมาย</p>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:28px;height:28px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:8px;display:flex;align-items:center;justify-content:center">
+            <i class="bi bi-file-medical text-white" style="font-size:12px"></i>
+          </div>
+          <span>ประวัติการรักษา</span>
+        </div>
+        <a href="{% url 'record_add' %}" class="btn btn-sm btn-outline-primary">เพิ่มบันทึก</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>วันที่</th><th>แพทย์</th><th>การวินิจฉัย</th><th>ไฟล์</th></tr></thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>{{ r.visit_date }}</td><td>{{ r.doctor }}</td>
+              <td>{{ r.diagnosis|truncatechars:40 }}</td>
+              <td>{% if r.file %}<a href="{{ r.file.url }}" target="_blank" class="btn btn-sm btn-outline-info" style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center"><i class="bi bi-file-earmark-arrow-down" style="font-size:12px"></i></a>{% else %}-{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-4">
+              <i class="bi bi-file-medical" style="font-size:1.5rem;opacity:0.3"></i>
+              <p class="mb-0 mt-1">ยังไม่มีประวัติการรักษา</p>
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

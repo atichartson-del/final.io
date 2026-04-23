@@ -1,0 +1,84 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center">
+          <i class="bi bi-file-medical text-white" style="font-size:14px"></i>
+        </div>
+        <span>{{ title }}</span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">ผู้ป่วย</label>{{ form.patient }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">แพทย์</label>{{ form.doctor }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">นัดหมายที่เกี่ยวข้อง</label>{{ form.appointment }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">วันที่รับบริการ</label>{{ form.visit_date }}
+            </div>
+
+            <div class="col-12">
+              <hr class="my-2">
+              <p class="fw-semibold mb-2 d-flex align-items-center gap-2" style="color:#6366f1">
+                <i class="bi bi-heart-pulse"></i>ข้อมูลสัญญาณชีพ
+              </p>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">ความดันโลหิต</label>{{ form.blood_pressure }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">อุณหภูมิ (°C)</label>{{ form.temperature }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">น้ำหนัก (kg)</label>{{ form.weight }}
+            </div>
+
+            <div class="col-12">
+              <hr class="my-2">
+              <p class="fw-semibold mb-2 d-flex align-items-center gap-2" style="color:#6366f1">
+                <i class="bi bi-clipboard2-pulse"></i>บันทึกการรักษา
+              </p>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">การวินิจฉัย</label>{{ form.diagnosis }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">การรักษา</label>{{ form.treatment }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">ใบสั่งยา</label>{{ form.prescription }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">นัดครั้งถัดไป</label>{{ form.next_visit }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-paperclip me-1"></i>อัปโหลดไฟล์ผล Lab / เอกสาร
+              </label>
+              {{ form.file }}
+              <div class="form-text small">รองรับ PDF, JPG, PNG</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success px-4">
+              <i class="bi bi-save me-1"></i>บันทึก
+            </button>
+            <a href="{% url 'record_list' %}" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

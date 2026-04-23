@@ -1,0 +1,68 @@
+{% extends 'clinic/base.html' %}
+{% block title %}จัดการผู้ใช้{% endblock %}
+{% block page_title %}จัดการผู้ใช้งาน{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <i class="bi bi-people-fill text-white" style="font-size:14px"></i>
+      </div>
+      <span>ผู้ใช้งานทั้งหมด</span>
+    </div>
+    <a href="{% url 'user_add' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>เพิ่มผู้ใช้</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Username</th><th>ชื่อ</th><th>อีเมล</th><th>บทบาท</th><th>จัดการ</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <span class="text-white fw-bold" style="font-size:12px">{{ u.username|first|upper }}</span>
+              </div>
+              <strong>{{ u.username }}</strong>
+            </div>
+            {% if u.is_superuser %}<span class="badge bg-danger ms-1" style="font-size:10px">superuser</span>{% endif %}
+          </td>
+          <td>{{ u.get_full_name|default:"-" }}</td>
+          <td>{{ u.email|default:"-" }}</td>
+          <td>
+            {% if u.profile %}
+              {% if u.profile.role == 'admin' %}<span class="badge" style="background:#fef2f2;color:#dc2626">Admin</span>
+              {% elif u.profile.role == 'doctor' %}<span class="badge" style="background:#dbeafe;color:#1e40af">Doctor</span>
+              {% elif u.profile.role == 'receptionist' %}<span class="badge" style="background:#dcfce7;color:#166534">Receptionist</span>
+              {% else %}<span class="badge bg-secondary">{{ u.profile.get_role_display }}</span>
+              {% endif %}
+            {% else %}-{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-warning" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                <i class="bi bi-pencil" style="font-size:12px"></i>
+              </a>
+              {% if not u.is_superuser %}
+              <a href="{% url 'user_delete' u.pk %}" class="btn btn-sm btn-danger" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                <i class="bi bi-trash" style="font-size:12px"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size:2.5rem;opacity:0.3"></i>
+            <p class="text-muted mt-2 mb-0">ไม่มีผู้ใช้งาน</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

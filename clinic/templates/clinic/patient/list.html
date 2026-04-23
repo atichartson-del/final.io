@@ -1,0 +1,134 @@
+{% extends 'clinic/base.html' %}
+{% block title %}ข้อมูลผู้ป่วย{% endblock %}
+{% block page_title %}ข้อมูลผู้ป่วย{% endblock %}
+{% block content %}
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-md-4">
+        <label class="form-label small mb-1">ค้นหา</label>
+        <input type="text" name="q" class="form-control" placeholder="ค้นหาชื่อ, นามสกุล, เลขบัตรประชาชน..." value="{{ q }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1">เพศ</label>
+        <select name="gender" class="form-select">
+          <option value="">ทั้งหมด</option>
+          <option value="M" {% if gender == "M" %}selected{% endif %}>ชาย</option>
+          <option value="F" {% if gender == "F" %}selected{% endif %}>หญิง</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small mb-1">หมู่เลือด</label>
+        <select name="blood_type" class="form-select">
+          <option value="">ทั้งหมด</option>
+          <option value="A+" {% if blood_type == "A+" %}selected{% endif %}>A+</option>
+          <option value="A-" {% if blood_type == "A-" %}selected{% endif %}>A-</option>
+          <option value="B+" {% if blood_type == "B+" %}selected{% endif %}>B+</option>
+          <option value="B-" {% if blood_type == "B-" %}selected{% endif %}>B-</option>
+          <option value="O+" {% if blood_type == "O+" %}selected{% endif %}>O+</option>
+          <option value="O-" {% if blood_type == "O-" %}selected{% endif %}>O-</option>
+          <option value="AB+" {% if blood_type == "AB+" %}selected{% endif %}>AB+</option>
+          <option value="AB-" {% if blood_type == "AB-" %}selected{% endif %}>AB-</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-search me-1"></i>ค้นหา</button>
+        <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary ms-1">รีเซ็ต</a>
+      </div>
+      <div class="col-auto ms-auto">
+        <a href="{% url 'patient_add' %}" class="btn btn-primary">
+          <i class="bi bi-person-plus me-1"></i>เพิ่มผู้ป่วย
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>รูป</th>
+            <th>ชื่อ-นามสกุล</th>
+            <th>เลขบัตรประชาชน</th>
+            <th>เพศ</th>
+            <th>หมู่เลือด</th>
+            <th>เบอร์โทร</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          <tr>
+            <td>
+              {% if p.photo %}
+              <img src="{{ p.photo.url }}" class="rounded-circle" width="40" height="40" style="object-fit:cover;border:2px solid #e2e8f0">
+              {% else %}
+              <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#e0e7ff,#c7d2fe);display:inline-flex;align-items:center;justify-content:center">
+                <i class="bi bi-person" style="color:#6366f1"></i>
+              </div>
+              {% endif %}
+            </td>
+            <td><a href="{% url 'patient_detail' p.pk %}" class="fw-semibold text-decoration-none" style="color:#4f46e5">{{ p }}</a></td>
+            <td><code>{{ p.id_card }}</code></td>
+            <td>{{ p.get_gender_display }}</td>
+            <td>
+              {% if p.blood_type %}
+              <span class="badge" style="background:#fef2f2;color:#dc2626;font-weight:600">{{ p.blood_type }}</span>
+              {% else %}-{% endif %}
+            </td>
+            <td>{{ p.phone }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'patient_edit' p.pk %}" class="btn btn-sm btn-warning" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-pencil" style="font-size:12px"></i>
+                </a>
+                <a href="{% url 'patient_delete' p.pk %}" class="btn btn-sm btn-danger" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-trash" style="font-size:12px"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <i class="bi bi-people text-muted" style="font-size:2.5rem;opacity:0.3"></i>
+              <p class="text-muted mt-2 mb-0">ไม่พบข้อมูลผู้ป่วย</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <small class="text-muted">ทั้งหมด {{ patients|length }} รายการ</small>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3" aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&gender={{ gender }}&blood_type={{ blood_type }}">‹ ก่อนหน้า</a>
+    </li>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+      <a class="page-link" href="?page={{ num }}&q={{ q }}">{{ num }}</a>
+    </li>
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&gender={{ gender }}&blood_type={{ blood_type }}">ถัดไป ›</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

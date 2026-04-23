@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body, table, th, td {
+      font-family: 'ClinicThai', Helvetica, sans-serif;
+      font-size: 13px;
+      color: #333;
+    }
+    h1 { color: #198754; border-bottom: 2px solid #198754; padding-bottom: 8px; }
+    .info-box { background: #f8f9fa; padding: 14px; border-radius: 4px; margin: 12px 0; }
+    .info-row { display: flex; margin-bottom: 8px; }
+    .info-label { font-weight: bold; width: 180px; }
+    .section { margin-top: 16px; padding: 10px; border-left: 3px solid #198754; }
+    .footer { margin-top: 40px; font-size: 10px; color: #6c757d; text-align: center; border-top: 1px solid #dee2e6; padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>📋 บันทึกผลการรักษา</h1>
+  <div class="info-box">
+    <div class="info-row"><span class="info-label">ผู้ป่วย:</span><span>{{ record.patient }}</span></div>
+    <div class="info-row"><span class="info-label">แพทย์:</span><span>{{ record.doctor }}</span></div>
+    <div class="info-row"><span class="info-label">วันที่รับบริการ:</span><span>{{ record.visit_date }}</span></div>
+    <div class="info-row"><span class="info-label">ความดันโลหิต:</span><span>{{ record.blood_pressure|default:"-" }}</span></div>
+    <div class="info-row"><span class="info-label">อุณหภูมิ:</span><span>{% if record.temperature %}{{ record.temperature }} °C{% else %}-{% endif %}</span></div>
+    <div class="info-row"><span class="info-label">น้ำหนัก:</span><span>{% if record.weight %}{{ record.weight }} kg{% else %}-{% endif %}</span></div>
+  </div>
+  <div class="section"><strong>การวินิจฉัย:</strong><br>{{ record.diagnosis }}</div>
+  <div class="section"><strong>การรักษา:</strong><br>{{ record.treatment }}</div>
+  {% if record.prescription %}
+  <div class="section"><strong>ใบสั่งยา:</strong><br>{{ record.prescription }}</div>
+  {% endif %}
+  {% if record.next_visit %}
+  <div class="section"><strong>วันนัดครั้งต่อไป:</strong> {{ record.next_visit }}</div>
+  {% endif %}
+  <div class="footer">พิมพ์เมื่อ: {{ today }} | Clinic Management System</div>
+</body>
+</html>
